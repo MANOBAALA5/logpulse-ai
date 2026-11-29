@@ -21,6 +21,12 @@ from app.triage_engine import evaluate_log_triage
 subscribers: list[asyncio.Queue] = []
 stream_running: bool = False
 
+@app.post("/api/reset")
+async def reset_state():
+    reset_demo_data()
+    await broadcast_event("state_reset", {"status": "clean"})
+    return {"status": "reset_complete"}
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

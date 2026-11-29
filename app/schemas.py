@@ -22,6 +22,11 @@ class RCAReport(BaseModel):
 
 class EngineerDecision(BaseModel):
     log_id: str
-    decision: Literal["RESTART_APPROVED", "ACKNOWLEDGED_ESCALATED"]
+    decision: Literal[
+        "RESTART_APPROVED",
+        "ROLLBACK_APPROVED",
+        "SCALE_APPROVED",
+        "ACKNOWLEDGED_ESCALATED",
+    ]
     engineer_id: str = Field(default="SRE_ONCALL_01")
     notes: str = Field(default="")
