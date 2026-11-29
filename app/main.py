@@ -12,6 +12,7 @@ from app.database import (
     apply_engineer_decision,
     get_connection,
     init_db,
+    reset_demo_data,
     save_log_event,
 )
 from app.rca_agent import investigate_incident
@@ -20,13 +21,6 @@ from app.triage_engine import evaluate_log_triage
 
 subscribers: list[asyncio.Queue] = []
 stream_running: bool = False
-
-@app.post("/api/reset")
-async def reset_state():
-    reset_demo_data()
-    await broadcast_event("state_reset", {"status": "clean"})
-    return {"status": "reset_complete"}
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -40,6 +34,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+@app.post("/api/reset")
+async def reset_state():
+    reset_demo_data()
+    await broadcast_event("state_reset", {"status": "clean"})
+    return {"status": "reset_complete"}
 
 
 async def broadcast_event(event_type: str, payload: dict) -> None:
