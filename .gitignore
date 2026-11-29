@@ -1,5 +1,24 @@
-﻿.venv/
+﻿# Virtual environments & secrets
+.venv/
+venv/
 .env
+.env.*
+
+# Python bytecode & test caches
 __pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Local runtime storage & vector indexes (auto-created at startup)
+data/
 *.db
+*.sqlite3
 chroma_db/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
