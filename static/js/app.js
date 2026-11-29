@@ -13,13 +13,23 @@ let toastTimer = null;
 function notify(msg, isError = false) {
   const banner = document.getElementById("statusToast");
   banner.textContent = msg;
-  banner.className = isError
-    ? "text-xs px-3 py-2 rounded-lg bg-rose-950 border border-rose-700 text-rose-200"
-    : "text-xs px-3 py-2 rounded-lg bg-slate-900 border border-emerald-700 text-emerald-200";
+  banner.className = `toast ${isError ? "toast-error" : "toast-success"}`;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     banner.className = "hidden";
   }, 4000);
+}
+
+function setButtonBusy(btn, busy) {
+  btn.disabled = busy;
+  btn.classList.toggle("is-loading", busy);
+  btn.setAttribute("aria-busy", String(busy));
+}
+
+function updateConnectionStatus(status, label) {
+  const indicator = document.getElementById("connectionStatus");
+  indicator.dataset.state = status;
+  document.getElementById("connectionLabel").textContent = label;
 }
 
 async function syncState() {
@@ -32,7 +42,7 @@ async function syncState() {
 }
 
 async function onSimulate(isIncident, btn) {
-  btn.disabled = true;
+  setButtonBusy(btn, true);
   notify(isIncident ? "Injecting CRITICAL failure & waking SRE Agent..." : "Ingesting routine INFO log via <1ms Tier-1 filter...");
   try {
     await postSimulateLog(isIncident);
@@ -41,12 +51,12 @@ async function onSimulate(isIncident, btn) {
   } catch {
     notify("Simulation failed.", true);
   } finally {
-    btn.disabled = false;
+    setButtonBusy(btn, false);
   }
 }
 
 async function onToggleStream(btn) {
-  btn.disabled = true;
+  setButtonBusy(btn, true);
   try {
     const res = await postToggleStream();
     state.stream_running = res.stream_running;
@@ -55,19 +65,20 @@ async function onToggleStream(btn) {
   } catch {
     notify("Stream toggle failed.", true);
   } finally {
-    btn.disabled = false;
+    setButtonBusy(btn, false);
   }
 }
 
 async function onDecision(logId, decision, btn) {
-  btn.disabled = true;
+  setButtonBusy(btn, true);
   try {
     await postEngineerDecision(logId, decision, "SRE_ONCALL_MANO");
     await syncState();
     notify(`Audit recorded: ${logId} -> ${decision}`);
   } catch {
     notify("Failed to apply engineer decision.", true);
-    btn.disabled = false;
+  } finally {
+    setButtonBusy(btn, false);
   }
 }
 
@@ -81,5 +92,7 @@ document.getElementById("alertsContainer").addEventListener("click", (e) => {
   onDecision(btn.dataset.logId, btn.dataset.decision, btn);
 });
 
-subscribeToLogStream(() => syncState());
+const eventSource = subscribeToLogStream(() => syncState());
+eventSource.addEventListener("open", () => updateConnectionStatus("connected", "SSE Connected"));
+eventSource.addEventListener("error", () => updateConnectionStatus("reconnecting", "SSE Reconnecting"));
 syncState();

@@ -3,69 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LogPulse AI — Autonomous Real-Time SRE & RCA Command Center</title>
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>LogPulse AI — Autonomous Real-Time SRE &amp; RCA Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="static/css/tokens.css" />
   <link rel="stylesheet" href="static/css/components.css" />
 </head>
 <body class="min-h-screen">
-  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-10">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight text-slate-50">LogPulse AI <span class="text-emerald-400">SRE Command</span></h1>
-        <p class="text-xs text-slate-400">Sub-ms Deterministic Triage • Agentic ChromaDB RAG • Human-in-the-Loop Remediation</p>
+  <a class="skip-link" href="#mainWorkspace">Skip to main workspace</a>
+
+  <header class="app-header">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="brand-mark" aria-hidden="true">⌁</div>
+        <div class="min-w-0">
+          <h1 class="page-title font-bold tracking-tight text-slate-950">LogPulse AI <span class="font-semibold text-violet-700">SRE Command</span></h1>
+          <p class="mt-0.5 text-xs leading-relaxed text-slate-600">Autonomous real-time triage · RCA · Human-in-the-loop remediation</p>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnSimRoutine" class="btn btn-primary">+ Routine INFO Log</button>
+      <div class="app-actions flex flex-wrap items-center justify-end gap-2">
+        <div id="connectionStatus" class="connection-pill" data-state="reconnecting" role="status" aria-live="polite">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connectionLabel">Connecting</span>
+        </div>
+        <button id="btnSimRoutine" class="btn btn-secondary">+ Routine INFO Log</button>
         <button id="btnSimCrash" class="btn btn-danger">+ Simulate Outage</button>
-        <button id="streamBtn" class="btn btn-secondary">Start Live Stream</button>
+        <button id="streamBtn" class="btn btn-primary" type="button" aria-pressed="false">
+          <span class="stream-button-dot" aria-hidden="true"></span>
+          Start Live Stream
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+  <main id="mainWorkspace" class="mx-auto max-w-7xl space-y-5 px-4 py-6" tabindex="-1">
     <div id="statusToast" class="hidden" role="status" aria-live="polite"></div>
 
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="panel-card">
-        <div class="text-xs text-slate-400 uppercase tracking-wider">Ingested Log Events</div>
-        <div id="kpiTotalLogs" class="text-2xl font-bold mt-1 tabular-num">0</div>
-      </div>
-      <div class="panel-card">
-        <div class="text-xs text-slate-400 uppercase tracking-wider">Pending HITL Incidents</div>
-        <div id="kpiPendingCount" class="text-2xl font-bold mt-1 text-rose-400 tabular-num">0</div>
-      </div>
-      <div class="panel-card">
-        <div class="text-xs text-slate-400 uppercase tracking-wider">Immutable Audit Sign-Offs</div>
-        <div id="kpiAuditCount" class="text-2xl font-bold mt-1 text-emerald-400 tabular-num">0</div>
-      </div>
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Operations overview">
+      <article class="panel-card kpi-card">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Ingested Log Events</h2>
+        <p id="kpiTotalLogs" class="kpi-value mt-2 font-bold tracking-tight text-slate-950 tabular-num">0</p>
+        <p class="mt-1 text-xs text-slate-500">&lt;1ms Tier-1 Filter</p>
+      </article>
+      <article class="panel-card kpi-card">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Pending HITL Incidents</h2>
+        <p id="kpiPendingCount" class="kpi-value mt-2 font-bold tracking-tight text-rose-700 tabular-num">0</p>
+        <p class="mt-1 text-xs text-slate-500">Awaiting HITL Sign-Off</p>
+      </article>
+      <article class="panel-card kpi-card">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Immutable Audit Sign-Offs</h2>
+        <p id="kpiAuditCount" class="kpi-value mt-2 font-bold tracking-tight text-emerald-700 tabular-num">0</p>
+        <p class="mt-1 text-xs text-slate-500">SQLite Immutable Ledger</p>
+      </article>
     </section>
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-7 space-y-5">
-        <div class="panel-card space-y-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-rose-300">Human-in-the-Loop RCA Escalation Queue</h2>
-          <div id="alertsContainer" class="space-y-3"></div>
-        </div>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div class="space-y-5 lg:col-span-7">
+        <section class="panel-card space-y-4" aria-labelledby="alertsHeading">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 id="alertsHeading" class="section-title">Human-in-the-Loop RCA Escalation Queue</h2>
+              <p class="mt-1 text-xs text-slate-500">Review evidence and approve or escalate proposed remediation.</p>
+            </div>
+          </div>
+          <div id="alertsContainer" class="space-y-3" aria-live="polite"></div>
+        </section>
 
-        <div class="panel-card space-y-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Live Microservice Telemetry Stream</h2>
-          <div id="logStreamList" class="space-y-2 max-h-96 overflow-y-auto"></div>
-        </div>
+        <section class="panel-card space-y-4" aria-labelledby="streamHeading">
+          <div>
+            <h2 id="streamHeading" class="section-title">Live Microservice Telemetry Stream</h2>
+            <p class="mt-1 text-xs text-slate-500">Most recent events across the production fleet.</p>
+          </div>
+          <div id="logStreamList" class="max-h-96 space-y-2 overflow-y-auto" aria-live="polite"></div>
+        </section>
       </div>
 
-      <div class="lg:col-span-5 space-y-5">
-        <div class="panel-card space-y-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-300">Production Microservice Fleet Health</h2>
+      <aside class="space-y-5 lg:col-span-5" aria-label="Fleet and governance">
+        <section class="panel-card space-y-3" aria-labelledby="servicesHeading">
+          <div>
+            <h2 id="servicesHeading" class="section-title">Production Microservice Fleet Health</h2>
+            <p class="mt-1 text-xs text-slate-500">Resource utilization and service ownership.</p>
+          </div>
           <div id="servicesList"></div>
-        </div>
+        </section>
 
-        <div class="panel-card space-y-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Immutable SRE Governance Audit Log</h2>
+        <section class="panel-card space-y-3" aria-labelledby="auditHeading">
+          <div>
+            <h2 id="auditHeading" class="section-title">Immutable SRE Governance Audit Log</h2>
+            <p class="mt-1 text-xs text-slate-500">Recorded engineer decisions and timestamps.</p>
+          </div>
           <div id="auditList"></div>
-        </div>
-      </div>
-    </section>
+        </section>
+      </aside>
+    </div>
   </main>
 
   <script type="module" src="static/js/app.js"></script>
