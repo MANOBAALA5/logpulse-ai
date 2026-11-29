@@ -174,3 +174,15 @@ def apply_engineer_decision(
             "decision": decision,
             "action_detail": action_detail,
         }
+    
+def reset_demo_data() -> None:
+    """Drops and recreates clean schema tables with baseline fleet health."""
+    with get_connection() as conn:
+        conn.executescript(
+            """
+            DROP TABLE IF EXISTS logs;
+            DROP TABLE IF EXISTS audit_logs;
+            DROP TABLE IF EXISTS services;
+            """
+        )
+    init_db()
